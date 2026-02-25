@@ -1,0 +1,38 @@
+using System;
+using System.IO;
+using System.Linq;
+
+class Program
+{
+    static void Main()
+    {
+        Console.Write("Pasta para escanear (ex: C:\\Users\\Arthur\\Downloads): ");
+        var folder = Console.ReadLine()?.Trim('"');
+
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        {
+            Console.WriteLine("Pasta inválida.");
+            return;
+        }
+
+        string[] nameIndicators = { "cheat", "hack", "inject", "aimbot", "loader" };
+        string[] extIndicators  = { ".dll", ".exe", ".bat", ".cmd", ".ps1" };
+
+        var files = Directory.EnumerateFiles(folder, "*.*", SearchOption.AllDirectories);
+
+        foreach (var f in files)
+        {
+            var name = Path.GetFileName(f).ToLowerInvariant();
+            var ext = Path.GetExtension(f).ToLowerInvariant();
+
+            bool hitName = nameIndicators.Any(x => name.Contains(x));
+            bool hitExt = extIndicators.Contains(ext);
+
+            if (hitName || hitExt)
+                Console.WriteLine($"[SUSPEITO] {f}");
+        }
+
+        Console.WriteLine("Fim.");
+        Console.ReadKey();
+    }
+}
